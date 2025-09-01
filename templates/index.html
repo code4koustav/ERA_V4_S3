@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedIn Job Recommendations - Powered by Gemini AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.7) 0%, rgba(118, 75, 162, 0.7) 100%), 
+                        url('https://images.unsplash.com/photo-1557804506-669a67965ba0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2074&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .main-container {
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 25px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            margin: 2rem auto;
+            padding: 2.5rem;
+        }
+        .hero-section {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .hero-title {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .hero-subtitle {
+            color: #7f8c8d;
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+        .search-options-container {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        .search-option {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(15px);
+        }
+        .search-option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            border-color: #667eea;
+        }
+        .search-option.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+        }
+        .option-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        .option-icon {
+            font-size: 3.5rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+            transition: transform 0.3s ease;
+        }
+        .search-option:hover .option-icon {
+            transform: scale(1.1);
+        }
+        .option-title {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        .option-description {
+            color: #7f8c8d;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+        .option-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .form-control, .form-select {
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+            padding: 1rem 1.2rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            background: white;
+            transform: translateY(-2px);
+        }
+        .form-label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.8rem;
+            font-size: 1rem;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 15px;
+            padding: 1rem 2.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+        }
+        .btn-primary:disabled {
+            background: #6c757d;
+            transform: none;
+            box-shadow: none;
+        }
+        .file-upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 20px;
+            padding: 2.5rem;
+            text-align: center;
+            background: rgba(102, 126, 234, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+        }
+        .file-upload-area:hover {
+            border-color: #764ba2;
+            background: rgba(118, 75, 162, 0.08);
+            transform: scale(1.02);
+        }
+        .file-upload-area.dragover {
+            border-color: #764ba2;
+            background: rgba(118, 75, 162, 0.15);
+            transform: scale(1.05);
+        }
+        .file-upload-area.file-selected {
+            border-color: #28a745;
+            background: rgba(40, 167, 69, 0.1);
+        }
+        .file-info {
+            background: rgba(40, 167, 69, 0.1);
+            border: 2px solid #28a745;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+        .file-info.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+        .file-details {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .file-name {
+            font-weight: 600;
+            color: #28a745;
+            font-size: 1.1rem;
+        }
+        .file-size {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        .btn-outline-danger {
+            border-radius: 10px;
+            padding: 0.5rem 1rem;
+            font-weight: 600;
+        }
+        .alert {
+            border-radius: 15px;
+            border: none;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .gemini-badge {
+            background: linear-gradient(135deg, #4285f4, #34a853);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 5px 15px rgba(66, 133, 244, 0.3);
+        }
+        .info-box {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 15px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        .info-box i {
+            color: #667eea;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* Alternative background options - uncomment to use different backgrounds */
+        /*
+        body {
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.9) 0%, rgba(155, 89, 182, 0.9) 100%), 
+                        url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80');
+        }
+        
+        body {
+            background: linear-gradient(135deg, rgba(46, 204, 113, 0.9) 0%, rgba(52, 73, 94, 0.9) 100%), 
+                        url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=2071&q=80');
+        }
+        
+        body {
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.9) 0%, rgba(142, 68, 173, 0.9) 100%), 
+                        url('https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80');
+        }
+        */
+        
+        @media (max-width: 768px) {
+            .search-options-container {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+            .search-option {
+                padding: 1.5rem;
+            }
+            .hero-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-container">
+            <!-- Hero Section -->
+            <div class="hero-section">
+                <div class="gemini-badge">
+                    <i class="fas fa-robot me-2"></i>Powered by Gemini AI
+                </div>
+                <h1 class="hero-title">LinkedIn Job Recommendations</h1>
+                <p class="hero-subtitle">Choose your preferred method to get personalized job suggestions</p>
+            </div>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
+                            <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' }} me-2"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Search Options Side by Side -->
+            <div class="search-options-container">
+                <!-- Option 1: Resume Upload -->
+                <div class="search-option" id="resumeOption">
+                    <div class="option-badge">AI-Powered</div>
+                    <div class="option-header">
+                        <i class="fas fa-file-upload option-icon"></i>
+                        <h3 class="option-title">Resume Analysis</h3>
+                        <p class="option-description">Upload your resume and let AI extract skills, experience, and preferences for precise job matching</p>
+                    </div>
+                    
+                    <form action="{{ url_for('upload_resume') }}" method="post" enctype="multipart/form-data" id="resumeForm">
+                        <div class="file-upload-area" id="fileUploadArea">
+                            <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                            <h5 class="mb-2">Drag & Drop your resume here</h5>
+                            <p class="text-muted mb-3">or click to browse files</p>
+                            <input type="file" name="resume" id="resumeFile" class="d-none" accept=".pdf,.docx,.doc,.txt" required>
+                            <button type="button" class="btn btn-outline-primary" id="chooseFileBtn">
+                                <i class="fas fa-folder-open me-2"></i>Choose File
+                            </button>
+                        </div>
+                        
+                        <!-- File Info Display -->
+                        <div id="fileInfo" class="file-info">
+                            <div class="file-details">
+                                <div>
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <span id="fileName" class="file-name"></span>
+                                </div>
+                                <span id="fileSize" class="file-size"></span>
+                            </div>
+                            <div class="text-center">
+                                <button type="button" class="btn btn-sm btn-outline-danger" id="removeFileBtn">
+                                    <i class="fas fa-times me-1"></i>Remove File
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="info-box">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Supported formats:</strong> PDF, DOCX, DOC, TXT (Max: 16MB)
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary mt-3" id="submitBtn" disabled>
+                            <i class="fas fa-search me-2"></i>Analyze Resume & Find Jobs
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Option 2: Manual Search -->
+                <div class="search-option" id="manualOption">
+                    <div class="option-badge">Custom Search</div>
+                    <div class="option-header">
+                        <i class="fas fa-search option-icon"></i>
+                        <h3 class="option-title">Manual Criteria</h3>
+                        <p class="option-description">Specify your exact requirements for location, experience, and skills to get targeted recommendations</p>
+                    </div>
+                    
+                    <form action="{{ url_for('manual_search') }}" method="post" id="manualForm">
+                        <div class="mb-3">
+                            <label for="location" class="form-label">
+                                <i class="fas fa-map-marker-alt me-2"></i>Location
+                            </label>
+                            <input type="text" class="form-control" id="location" name="location" 
+                                   placeholder="e.g., New York, Remote, London, San Francisco" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="experience" class="form-label">
+                                <i class="fas fa-briefcase me-2"></i>Experience Level
+                            </label>
+                            <select class="form-select" id="experience" name="experience" required>
+                                <option value="">Select your experience level</option>
+                                <option value="Entry Level (0-2 years)">🚀 Entry Level (0-2 years)</option>
+                                <option value="Mid Level (3-5 years)">⭐ Mid Level (3-5 years)</option>
+                                <option value="Senior Level (6-10 years)">�� Senior Level (6-10 years)</option>
+                                <option value="Executive (10+ years)">👑 Executive (10+ years)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="skills" class="form-label">
+                                <i class="fas fa-code me-2"></i>Skills & Technologies
+                            </label>
+                            <input type="text" class="form-control" id="skills" name="skills" 
+                                   placeholder="e.g., Python, React, AWS, Machine Learning" required>
+                            <small class="text-muted">Separate multiple skills with commas</small>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-2"></i>Find Job Recommendations
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+
+
+            <!-- Footer -->
+            <div class="text-center mt-4">
+                <p class="text-muted">
+                    <i class="fas fa-shield-alt me-2"></i>
+                    Your data is processed securely and not stored permanently
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // File upload functionality
+        const fileUploadArea = document.getElementById('fileUploadArea');
+        const resumeFile = document.getElementById('resumeFile');
+        const chooseFileBtn = document.getElementById('chooseFileBtn');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const removeFileBtn = document.getElementById('removeFileBtn');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Click to choose file
+        chooseFileBtn.addEventListener('click', () => {
+            resumeFile.click();
+        });
+
+        // File selection changed
+        resumeFile.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                const file = e.target.files[0];
+                updateFileDisplay(file);
+                enableSubmit();
+            }
+        });
+
+        // Remove file
+        removeFileBtn.addEventListener('click', () => {
+            resumeFile.value = '';
+            hideFileDisplay();
+            disableSubmit();
+        });
+
+        // Drag and drop functionality
+        fileUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.add('dragover');
+        });
+
+        fileUploadArea.addEventListener('dragleave', () => {
+            fileUploadArea.classList.remove('dragover');
+        });
+
+        fileUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.remove('dragover');
+            
+            if (e.dataTransfer.files.length > 0) {
+                const file = e.dataTransfer.files[0];
+                resumeFile.files = e.dataTransfer.files;
+                updateFileDisplay(file);
+                enableSubmit();
+            }
+        });
+
+        // Form validation
+        document.getElementById('resumeForm').addEventListener('submit', (e) => {
+            if (!resumeFile.files || resumeFile.files.length === 0) {
+                e.preventDefault();
+                alert('Please select a file before submitting.');
+                return false;
+            }
+        });
+
+        // Interactive option selection
+        document.querySelectorAll('.search-option').forEach(option => {
+            option.addEventListener('click', function(e) {
+                // Don't activate if clicking on form elements
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || 
+                    e.target.tagName === 'BUTTON' || e.target.tagName === 'LABEL') {
+                    return;
+                }
+                
+                // Remove active class from all options
+                document.querySelectorAll('.search-option').forEach(opt => opt.classList.remove('active'));
+                
+                // Add active class to clicked option
+                this.classList.add('active');
+            });
+        });
+
+        function updateFileDisplay(file) {
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            fileInfo.classList.add('show');
+            fileUploadArea.classList.add('file-selected');
+        }
+
+        function hideFileDisplay() {
+            fileInfo.classList.remove('show');
+            fileUploadArea.classList.remove('file-selected');
+        }
+
+        function enableSubmit() {
+            submitBtn.disabled = false;
+        }
+
+        function disableSubmit() {
+            submitBtn.disabled = true;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+    </script>
+</body>
+</html>
